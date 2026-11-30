@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-허니토큰 알림 수신 + 자동 차단 서버 (Gateway 192.168.100.53 용)
+허니토큰 알림 수신 + 자동 차단 서버 (Gateway 192.168.70.154 용)
 
 CustomerDB 쪽 허니토큰 감지 코드(팀원 DB 의 forward.py)가 curl 로 알림을 보내면
   1) 보낸 쪽이 CustomerDB 인지, (설정했다면) 공유 키가 맞는지 확인하고
@@ -12,9 +12,9 @@ CustomerDB 쪽 허니토큰 감지 코드(팀원 DB 의 forward.py)가 curl 로 
 Gateway 가 Ubuntu 16.04 (Python 3.5) 이므로 f-string 등 3.6+ 문법은 쓰지 않았다.
 
 팀원 DB 가 보내는 알림 (허니토큰 행 1개당 1건, 공유 키 헤더 없음)
-  POST http://192.168.100.53:8080/alerts
+  POST http://192.168.70.154:8080/alerts
   {"event":"HONEYTOKEN_READ","event_id":"honeygen_5-3","time":"...","db":"honeygen_5",
-   "login":"business_reader","client_ip":"192.168.100.20","cno":"ASN-658"}
+   "login":"business_reader","client_ip":"192.168.70.143","cno":"ASN-658"}
 
 팀원 forward.py 는 HTTP 2xx 를 받을 때까지 3초마다 같은 알림을 다시 보내고, 알림을 순서대로
 하나씩 처리한다. 그래서 출처·형식이 정상인 알림은 차단을 하지 않는 경우(화이트리스트, 이미 차단됨)에도
@@ -49,14 +49,14 @@ LISTEN_HOST = os.environ.get("HT_LISTEN_HOST", "0.0.0.0")
 LISTEN_PORT = int(os.environ.get("HT_LISTEN_PORT", "8080"))
 
 # 알림을 보낼 수 있는 출처 (CustomerDB). 쉼표로 여러 개 가능.
-ALLOWED_SENDERS = os.environ.get("HT_ALLOWED_SENDERS", "192.168.100.30,192.168.100.53,127.0.0.1")
+ALLOWED_SENDERS = os.environ.get("HT_ALLOWED_SENDERS", "192.168.70.153,192.168.70.154,127.0.0.1")
 
 # 공유 키. 비워두면 검사하지 않음 (기본). 팀원 forward.py 는 키 헤더를 보내지 않으므로
 # 키를 쓰려면 팀원 curl 에 -H "X-Honeytoken-Key: <키>" 를 추가해야 함.
 SHARED_KEY = os.environ.get("HT_SHARED_KEY", "")
 
 # 절대 차단하면 안 되는 IP (Gateway 자신, DB, 루프백)
-WHITELIST = os.environ.get("HT_WHITELIST", "127.0.0.1,192.168.100.53,192.168.100.30")
+WHITELIST = os.environ.get("HT_WHITELIST", "127.0.0.1,192.168.70.154,192.168.70.153")
 
 LOG_FILE = os.environ.get("HT_LOG_FILE", "/var/log/honeytoken_block.log")
 CHAIN = "HONEYTOKEN_BLOCK"
