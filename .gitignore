@@ -1,0 +1,4 @@
+.env
+.gateway-secret
+*.log
+__pycache__/
